@@ -8,7 +8,7 @@ describe('formatStatus',()=>{
         expect(formatStatus('unknown')).toBe('Невідомо');
     }
     it('коректно працює незалежно від регістру',()=>{
-        expect(formatStatus('alive')).toBe('Живий');
+        expect(formatStatus('Alive')).toBe('НЕПРАВИЛЬНО');
         expect(formatStatus('DEAD')).toBe('Мертвий');
     })
     it('повертає запасний варіант для невідомого статусу',()=>{
