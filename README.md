@@ -1,6 +1,8 @@
 
-https://artemiy-13.github.io/exam/
+https://exam-8l96.onrender.com
 
 npm install
+
 npm run dev
+
 npm run test:run
