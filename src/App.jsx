@@ -14,38 +14,52 @@ function App() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
-useEffect(() => {
-  setLoading(true);
-  setError(null);
+  useEffect(() => {
+    let ignore = false;
 
-  fetchCharacters({ name: search, status, page })
-    .then((data) => {
-      setCharacters(data.results);
-      setTotalPages(data.info.pages);
-    })
-    .catch((err) => {
-      setCharacters([]);
-      setTotalPages(1);
-      setError(err.message);
-    })
-    .finally(() => {
-      setLoading(false);
-    });
-}, [search, status, page, reloadTrigger]);
+    async function loadCharacters() {
+      setLoading(true);
+      setError(null);
 
-const handleRetry = () => {
+      try {
+        const data = await fetchCharacters({ name: search, status, page });
+        if (!ignore) {
+          setCharacters(data.results);
+          setTotalPages(data.info.pages);
+        }
+      } catch (err) {
+        if (!ignore) {
+          setCharacters([]);
+          setTotalPages(1);
+          setError(err.message);
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadCharacters();
+
+    return () => {
+      ignore = true;
+    };
+  }, [search, status, page, reloadTrigger]);
+
+  const handleRetry = () => {
     setReloadTrigger((prev) => prev + 1);
   };
 
-const handleSearchChange = (value) => {
-  setSearch(value);
-  setPage(1);
-};
+  const handleSearchChange = (value) => {
+    setSearch(value);
+    setPage(1);
+  };
 
-const handleStatusChange = (value) => {
-  setStatus(value);
-  setPage(1);
-};
+  const handleStatusChange = (value) => {
+    setStatus(value);
+    setPage(1);
+  };
 
   return (
     <main>
@@ -56,40 +70,30 @@ const handleStatusChange = (value) => {
         onStatusChange={handleStatusChange}
       />
 
-      <Pagination
-        currentPage={page}
-        totalPages={totalPages}
-        onPageChange={setPage}
-      />
-
-      {loading && <p>loading</p>}
+      {loading && <p>Завантаження...</p>}
 
       {!loading && error && (
-        <div role='alert'>
-          <p>network error {error}</p>
+        <div role="alert">
+          <p>Помилка мережі: {error}</p>
           <button type="button" onClick={handleRetry}>
-            retry
+            Повторити
           </button>
         </div>
       )}
 
       {!loading && !error && characters.length === 0 && (
-        <p>not found</p>
+        <p>Нічого не знайдено</p>
       )}
 
       {!loading && !error && characters.length > 0 && (
-        <div>
-          {!loading && !error && characters.length > 0 && (
-            <>
-              <CharacterList characters={characters} />
-              <Pagination
-                currentPage={page}
-                totalPages={totalPages}
-                onPageChange={setPage}
-              />
-            </>
-          )}
-        </div>
+        <>
+          <CharacterList characters={characters} />
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
+        </>
       )}
     </main>
   );
